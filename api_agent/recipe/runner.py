@@ -10,6 +10,7 @@ from ..context import RequestContext
 from ..graphql import execute_query as graphql_execute
 from ..rest.client import execute_request
 from ..rest.schema_loader import fetch_schema_context
+from ..schema_cache import SCHEMA_CACHE, schema_cache_key
 from ..store import ASYNC_API_AGENT_STORE, sha256_hex
 from ..utils.csv import to_csv
 from .contracts import get_recipe_tool_args, has_recipe_contract, resolve_recipe_values
@@ -29,14 +30,27 @@ from .search import build_api_id
 
 
 async def load_schema_and_base_url(ctx: RequestContext) -> tuple[str, str]:
-    """Load raw schema and base URL (REST). Returns (raw_schema, base_url)."""
-    if ctx.api_type == "graphql":
-        raw_schema = await fetch_graphql_schema_raw(ctx.target_url, ctx.target_headers)
-        return raw_schema, ""
+    """Load raw schema and base URL (REST). Returns (raw_schema, base_url).
 
-    _, spec_base_url, raw_spec_json = await fetch_schema_context(ctx.target_url, ctx.target_headers)
-    base_url = ctx.base_url or spec_base_url or ""
-    return raw_spec_json, base_url
+    Falls back to the last schema that loaded for this API and credentials when the live load fails or is slow
+    (see schema_cache).
+    """
+
+    async def _load_live() -> tuple[str, str]:
+        if ctx.api_type == "graphql":
+            raw_schema = await fetch_graphql_schema_raw(ctx.target_url, ctx.target_headers)
+            return raw_schema, ""
+
+        _, spec_base_url, raw_spec_json = await fetch_schema_context(
+            ctx.target_url, ctx.target_headers
+        )
+        return raw_spec_json, spec_base_url or ""
+
+    key = schema_cache_key(ctx.api_type, ctx.target_url, ctx.target_headers)
+    raw_schema, spec_base_url = await SCHEMA_CACHE.load(key, _load_live)
+    if ctx.api_type == "graphql":
+        return raw_schema, ""
+    return raw_schema, ctx.base_url or spec_base_url or ""
 
 
 async def execute_recipe_tool(

@@ -20,6 +20,14 @@ reasoning_effort = "low"
 model_name = "gpt-5.4-mini"
 timeout_seconds = 15
 
+[schema_cache]
+enabled = true
+fetch_timeout_seconds = 30
+stale_max_age_seconds = 3600
+failure_threshold = 3
+circuit_cooldown_seconds = 30
+max_entries = 256
+
 [agent]
 max_turns = 30
 max_response_chars = 50000
