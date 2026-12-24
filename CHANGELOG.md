@@ -3,6 +3,16 @@
 This file tracks notable service changes. It is not tied to package publishing,
 GitHub Releases, or tag-based deployment.
 
+## Schema fallback for tool listing - unreleased
+
+### Added
+
+- Keep the last schema that loaded for each API and credentials, and serve it
+  when a live load fails, times out or returns nothing, so tool listing keeps
+  working through short downstream outages (`[schema_cache]`).
+- Pause live schema loads for a short cooldown after repeated failures
+  (circuit breaker) instead of calling a broken API on every request.
+
 ## Query execution hardening - 2026-10-23
 
 ### Added

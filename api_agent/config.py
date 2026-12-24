@@ -59,6 +59,14 @@ _TOML_MAP: dict[str, dict[str, str]] = {
         "model_name": "DESCRIPTION_MODEL_NAME",
         "timeout_seconds": "DESCRIPTION_TIMEOUT_SECONDS",
     },
+    "schema_cache": {
+        "enabled": "SCHEMA_CACHE_ENABLED",
+        "fetch_timeout_seconds": "SCHEMA_FETCH_TIMEOUT_SECONDS",
+        "stale_max_age_seconds": "SCHEMA_STALE_MAX_AGE_SECONDS",
+        "failure_threshold": "SCHEMA_FAILURE_THRESHOLD",
+        "circuit_cooldown_seconds": "SCHEMA_CIRCUIT_COOLDOWN_SECONDS",
+        "max_entries": "SCHEMA_CACHE_MAX_ENTRIES",
+    },
 }
 
 _ENV_OVERRIDES = ("OPENAI_API_KEY", "OPENAI_BASE_URL", "PORT")
@@ -168,6 +176,14 @@ class Settings(BaseSettings):
 
     # Redis-backed storage
     REDIS_URL: str = ""
+
+    # Schema loading: last-known-good fallback and circuit breaker for tool listing
+    SCHEMA_CACHE_ENABLED: bool = True
+    SCHEMA_FETCH_TIMEOUT_SECONDS: float = 30.0  # a slower live load counts as a failure
+    SCHEMA_STALE_MAX_AGE_SECONDS: int = 3600  # max age of a cached schema served on failure
+    SCHEMA_FAILURE_THRESHOLD: int = 3  # consecutive failures that open the circuit
+    SCHEMA_CIRCUIT_COOLDOWN_SECONDS: int = 30  # skip live loads this long once the circuit is open
+    SCHEMA_CACHE_MAX_ENTRIES: int = 256
 
 
 settings = Settings()

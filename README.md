@@ -193,6 +193,12 @@ App configuration lives in `api-agent.toml`. Environment variables do not overri
 | `[model].reasoning_effort` | `low` | model reasoning effort |
 | `[description].model_name` | `gpt-5.4-mini` | optional tool description model; empty uses `[model].name` |
 | `[description].timeout_seconds` | `15` | tool description generation timeout |
+| `[schema_cache].enabled` | `true` | keep the last schema that loaded per API + credentials; serve it when a live load fails |
+| `[schema_cache].fetch_timeout_seconds` | `30` | a slower live schema load counts as a failure |
+| `[schema_cache].stale_max_age_seconds` | `3600` | max age of a cached schema served after a failed load |
+| `[schema_cache].failure_threshold` | `3` | consecutive load failures before live loads pause |
+| `[schema_cache].circuit_cooldown_seconds` | `30` | how long live loads pause after the threshold |
+| `[schema_cache].max_entries` | `256` | max cached schemas per process |
 | `[agent].max_turns` | `30` | max agent turns per query |
 | `[agent].max_response_chars` | `50000` | max final response chars |
 | `[agent].max_schema_chars` | `32000` | compact schema cap |
